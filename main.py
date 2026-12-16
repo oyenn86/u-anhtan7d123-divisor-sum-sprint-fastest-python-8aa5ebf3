@@ -112,6 +112,8 @@ def _factor(n, out):
 
 
 def sigma(x):
+    if x < 2:
+        return x  # sigma(1) = 1; 0 is outside the input range, kept total
     if is_prime(x):
         return x + 1
     # Composite: peel small primes first (smooth numbers, prime powers,
@@ -130,10 +132,16 @@ def sigma(x):
             if n == 1:
                 break
     if n > 1:
-        rest = []
-        _factor(n, rest)
-        for p in rest:
-            factors[p] = factors.get(p, 0) + 1
+        if is_prime(n):
+            # Common finish (small factor times a large prime): record the
+            # prime directly instead of routing through _factor, which would
+            # repeat this primality test and an isqrt before appending it.
+            factors[n] = factors.get(n, 0) + 1
+        else:
+            rest = []
+            _factor(n, rest)
+            for p in rest:
+                factors[p] = factors.get(p, 0) + 1
     total = 1
     for p, e in factors.items():
         total *= (pow(p, e + 1) - 1) // (p - 1)
